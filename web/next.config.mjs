@@ -10,13 +10,18 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*",
   "font-src 'self' data:",
   // The Video tab plays YouTube with its embedded player (privacy-enhanced domain).
-  "frame-src https://www.youtube-nocookie.com",
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join("; ");
+
+// /player only holds the YouTube embed and is shown inside our own floating (Picture-in-Picture) window, so
+// our own pages may frame it; everything else still cannot be framed at all.
+const playerCsp = contentSecurityPolicy
+  .replace("frame-ancestors 'none'", "frame-ancestors 'self'");
 
 const securityHeaders = [
   { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
@@ -34,7 +39,19 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/((?!player/).*)", headers: securityHeaders },
+      {
+        source: "/player/:id",
+        headers: securityHeaders.map((h) =>
+          h.key === "Content-Security-Policy-Report-Only"
+            ? { ...h, value: playerCsp }
+            : h.key === "X-Frame-Options"
+              ? { ...h, value: "SAMEORIGIN" }
+              : h
+        ),
+      },
+    ];
   },
   images: {
     remotePatterns: [

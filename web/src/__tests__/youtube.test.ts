@@ -4,6 +4,7 @@ import {
   isYoutubeId,
   youtubeEmbedUrl,
   youtubeWatchUrl,
+  playerPageUrl,
   YOUTUBE_CATEGORIES,
 } from "@/lib/youtube";
 
@@ -30,5 +31,13 @@ describe("youtube helpers", () => {
     expect(formatDuration(75)).toBe("1:15");
     expect(formatDuration(5)).toBe("0:05");
     expect(formatDuration(null)).toBe("");
+  });
+
+  it("builds the address of our own player page (never the YouTube embed address, which gives error 153)", () => {
+    expect(playerPageUrl("dQw4w9WgXcQ", "https://app.example.com")).toBe(
+      "https://app.example.com/player/dQw4w9WgXcQ"
+    );
+    expect(playerPageUrl("a/b", "https://x")).toBe("https://x/player/a%2Fb");
+    expect(playerPageUrl("dQw4w9WgXcQ", "https://x")).not.toContain("youtube");
   });
 });

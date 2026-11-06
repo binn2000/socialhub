@@ -19,6 +19,16 @@ export function youtubeEmbedUrl(id: string, autoplay = true): string | null {
   return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1${autoplay ? "&autoplay=1" : ""}`;
 }
 
+/**
+ * Our own page that embeds the video (`/player/[id]`). Floating windows show this instead of the YouTube
+ * address: YouTube answers error 153 to an embed it cannot attribute to a site.
+ */
+export function playerPageUrl(id: string, origin?: string): string {
+  // Absolute: the Picture-in-Picture document has no address of its own, so a relative path would not resolve.
+  const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "");
+  return `${base}/player/${encodeURIComponent(id)}`;
+}
+
 /** Standard YouTube watch URL for sharing or opening in a new tab. */
 export function youtubeWatchUrl(id: string): string {
   return `https://www.youtube.com/watch?v=${id}`;

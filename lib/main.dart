@@ -33,6 +33,8 @@ import 'package:flutter_learning/screens/saved_posts_screen.dart';
 import 'package:flutter_learning/screens/story_viewer_screen.dart';
 import 'package:flutter_learning/screens/story_creator_screen.dart';
 import 'package:flutter_learning/screens/user_profile_screen.dart';
+import 'package:flutter_learning/screens/youtube_player_screen.dart'
+    show YoutubeMiniPlayerOverlay;
 import 'package:flutter_learning/services/video_compressor.dart';
 import 'package:flutter_learning/services/audio_preview.dart';
 import 'package:flutter_learning/services/http_social_api.dart';
@@ -2626,7 +2628,12 @@ class _MainScreenState extends State<MainScreen> {
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: screens),
+      body: Stack(
+        children: [
+          IndexedStack(index: _selectedIndex, children: screens),
+          const YoutubeMiniPlayerOverlay(),
+        ],
+      ),
       bottomNavigationBar: SocialBottomNav(
         currentIndex: _selectedIndex,
         unreadNotificationCount: _unreadNotificationCount,

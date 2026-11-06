@@ -8,7 +8,7 @@ import { BottomNav } from "./BottomNav";
 import { EmailVerificationBanner } from "../auth/EmailVerificationBanner";
 
 const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/terms", "/privacy"];
-const FULLSCREEN_PAGES = ["/stories"];
+const FULLSCREEN_PAGES = ["/stories", "/player"];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

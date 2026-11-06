@@ -3,6 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { BadgeProvider } from "@/context/BadgeContext";
 import { ToastProvider } from "@/context/ToastContext";
+import { VideoPlayerProvider } from "@/context/VideoPlayerContext";
 import { AppShell } from "@/components/layout/AppShell";
 import { getServerUser } from "@/lib/server-api";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -28,7 +29,9 @@ export default async function RootLayout({
         <AuthProvider initialUser={initialUser}>
           <ToastProvider>
             <BadgeProvider>
-              <AppShell>{children}</AppShell>
+              <VideoPlayerProvider>
+                <AppShell>{children}</AppShell>
+              </VideoPlayerProvider>
             </BadgeProvider>
           </ToastProvider>
         </AuthProvider>
