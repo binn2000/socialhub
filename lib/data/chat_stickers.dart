@@ -1,3 +1,4 @@
+import 'package:flutter_learning/data/chat_video.dart';
 import 'package:flutter_learning/data/chat_interactions.dart';
 
 class EmojiCategory {
@@ -628,5 +629,7 @@ String formatMessagePreview(String? text) {
   final written = parseChatMessageReply(text).cleanText;
   if (written.isEmpty && text != written) return 'Đã trả lời một tin nhắn';
   if (isStickerMessage(written)) return '[Nhãn dán]';
+  final video = parseVideoMessage(written);
+  if (video != null) return '🎬 ${video.title}';
   return written;
 }

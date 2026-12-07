@@ -18,6 +18,8 @@ import { useToast } from "@/context/ToastContext";
 import { clientFetch } from "@/lib/client-api";
 import { ApiRequestError } from "@/lib/errors";
 import type { Post, CursorMeta } from "@/types";
+import { PostListSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type FeedTabKey = "all" | "following" | "media";
 
@@ -138,10 +140,7 @@ export function FeedView() {
 
       {/* Posts Stream */}
       {loading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-appText-secondary">
-          <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mb-3" />
-          <span className="text-sm font-medium">Đang tải bảng tin...</span>
-        </div>
+        <PostListSkeleton label="Đang tải bảng tin" />
       ) : error ? (
         <div className="py-16 text-center px-4 bg-white dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark rounded-2xl p-8 shadow-sm">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2 opacity-80" />
@@ -156,21 +155,23 @@ export function FeedView() {
           </button>
         </div>
       ) : posts.length === 0 ? (
-        <div className="py-16 text-center px-4 bg-white dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark rounded-2xl p-8 shadow-sm">
-          <Inbox className="w-12 h-12 text-appText-secondary/60 dark:text-appText-dark-secondary/50 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-appText-primary dark:text-appText-dark-primary">
-            {activeTab === "following"
+        <EmptyState
+          className="bg-white dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark rounded-2xl shadow-sm"
+          icon={Inbox}
+          title={
+            activeTab === "following"
               ? "Chưa có bài viết từ người bạn theo dõi"
               : activeTab === "media"
               ? "Chưa có bài viết đa phương tiện nào"
-              : "Chưa có bài viết nào trên bảng tin"}
-          </h3>
-          <p className="text-xs text-appText-secondary dark:text-appText-dark-secondary mt-1 max-w-sm mx-auto">
-            {activeTab === "following"
+              : "Chưa có bài viết nào trên bảng tin"
+          }
+          message={
+            activeTab === "following"
               ? "Hãy theo dõi bạn bè hoặc kết nối thêm để cập nhật tin mới từ họ."
-              : "Hãy chia sẻ khoảnh khắc đầu tiên của bạn ngay bây giờ!"}
-          </p>
-        </div>
+              : "Hãy chia sẻ khoảnh khắc đầu tiên của bạn, hoặc kết nối thêm bạn bè để thấy bài của họ."
+          }
+          action={{ label: "Tìm bạn bè", href: "/friends" }}
+        />
       ) : (
         <div className="space-y-5">
           {posts.map((post) => (

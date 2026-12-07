@@ -170,7 +170,7 @@ export default function CreateStoryPage() {
       {/* Top Bar */}
       <header className="h-16 px-4 md:px-8 flex items-center justify-between border-b border-white/10 shrink-0">
         <div className="flex items-center gap-3">
-          <button
+          <button aria-label="Đóng"
             onClick={handleClose}
             className="p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition"
             title="Đóng"
@@ -331,7 +331,7 @@ export default function CreateStoryPage() {
                     {imageFile?.name || "Ảnh đã chọn"}
                   </span>
                 </div>
-                <button
+                <button aria-label="Xóa ảnh"
                   onClick={removeImage}
                   className="p-1 text-white/70 hover:text-rose-400 rounded-lg transition"
                   title="Xóa ảnh"
@@ -378,7 +378,7 @@ export default function CreateStoryPage() {
                   >
                     {isPlayingPreview ? <Pause size={15} /> : <Play size={15} />}
                   </button>
-                  <button
+                  <button aria-label="Bỏ nhạc"
                     onClick={() => {
                       if (audioRef.current) audioRef.current.pause();
                       setIsPlayingPreview(false);

@@ -169,7 +169,7 @@ export function YoutubeVideos() {
           className="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface-light dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark focus:border-brand focus:ring-2 focus:ring-brand/20 text-sm text-appText-primary dark:text-appText-dark-primary placeholder-appText-secondary outline-none transition shadow-sm"
         />
         {query && (
-          <button
+          <button aria-label="Xóa tìm kiếm"
             type="button"
             onClick={() => onChange("")}
             className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-appText-secondary hover:text-appText-primary rounded-full transition"
@@ -448,7 +448,7 @@ export function YoutubeVideos() {
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100">
-                      <button
+                      <button aria-label="Gửi cho bạn bè"
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();

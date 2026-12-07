@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/empty_state.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
 import 'package:flutter_learning/models/notification.dart';
 import 'package:flutter_learning/models/server_tab.dart';
 import 'package:flutter_learning/theme/app_tokens.dart';
@@ -283,7 +285,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final tab = _serverTab;
     final Widget content;
     if (tab != null && tab.ids == null && tab.loading) {
-      content = const CircularProgressIndicator();
+      content = const SizedBox(height: 360, child: SkeletonList());
     } else if (tab != null && tab.ids == null && tab.error != null) {
       content = Column(
         mainAxisSize: MainAxisSize.min,
@@ -299,9 +301,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
       );
     } else {
-      content = Text(
-        'Không có thông báo',
-        style: TextStyle(color: colorScheme.onSurfaceVariant),
+      content = const EmptyState(
+        icon: Icons.notifications_none_rounded,
+        title: 'Không có thông báo',
+        message:
+            'Khi có người thích, bình luận hoặc kết bạn với bạn, bạn sẽ thấy ở đây.',
       );
     }
     final message = Center(child: content);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_learning/widgets/video_share_picker.dart';
 import 'package:flutter_learning/models/youtube_video.dart';
 import 'package:flutter_learning/services/social_api.dart';
 
@@ -78,11 +79,19 @@ void showYoutubeVideoShareSheet(
           ListTile(
             leading: const Icon(Icons.send_rounded),
             title: const Text('Gửi cho bạn bè qua tin nhắn'),
-            subtitle: const Text(
-              'Sao chép kèm tiêu đề và mở danh sách trò chuyện',
+            subtitle: Text(
+              VideoShare.handler != null
+                  ? 'Chọn người nhận và gửi thẻ video'
+                  : 'Sao chép kèm tiêu đề và mở danh sách trò chuyện',
             ),
             onTap: () async {
               Navigator.pop(sheetContext);
+              // With a server the video goes straight into a chat as a card.
+              final send = VideoShare.handler;
+              if (send != null) {
+                send(context, video);
+                return;
+              }
               final text = '🎬 ${video.title} (${video.channelTitle})\n$url';
               await Clipboard.setData(ClipboardData(text: text));
               if (!context.mounted) return;

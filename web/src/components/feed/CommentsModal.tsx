@@ -156,7 +156,7 @@ export function CommentsModal({
               Bình luận ({post.comments})
             </h2>
           </div>
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary transition"
           >

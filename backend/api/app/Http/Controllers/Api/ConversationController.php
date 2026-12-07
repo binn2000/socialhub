@@ -406,11 +406,12 @@ class ConversationController extends Controller
 
         Cache::forget("typing:{$c->id}:{$me->id}");
 
-        // A reply starts with "[reply:id:name:quote]" and a sticker is "[sticker:id:url]": the push says what was written.
+        // A reply starts with "[reply:id:name:quote]", a sticker is "[sticker:id:url]" and a shared YouTube video "[video:id:title]": the push says what was written.
         $written = trim((string) preg_replace('/^\[reply:[^:\]]+:[^:\]]*:[^\]]*\]\n?/u', '', $text));
         $preview = str_starts_with($written, '[sticker:') ? 'Đã gửi một nhãn dán'
+            : (preg_match('/^\[video:[A-Za-z0-9_-]{11}:([^\]\n]*)\]/u', $written, $video) === 1 ? '🎬 '.Str::limit(trim($video[1]) ?: 'Video YouTube', 80)
             : ($written !== '' ? Str::limit($written, 100)
-                : (collect($stored)->every(fn (array $a) => $a['type'] === 'image') ? 'Đã gửi ảnh' : 'Đã gửi tệp đính kèm'));
+                : (collect($stored)->every(fn (array $a) => $a['type'] === 'image') ? 'Đã gửi ảnh' : 'Đã gửi tệp đính kèm')));
         SendPush::dispatch($otherId, $me->name, $preview, [
             'type' => 'message',
             'conversationId' => $c->id,

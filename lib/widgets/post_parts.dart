@@ -667,3 +667,95 @@ class _HoverableCardState extends State<HoverableCard> {
     );
   }
 }
+
+/// Double tap anywhere on [child] likes the post (it never un-likes, like
+/// Instagram) and a heart pops up where the finger was. The button in the
+/// action bar stays the accessible way to like.
+class DoubleTapLike extends StatefulWidget {
+  final Widget child;
+  final bool isLiked;
+  final VoidCallback onLike;
+
+  const DoubleTapLike({
+    super.key,
+    required this.child,
+    required this.isLiked,
+    required this.onLike,
+  });
+
+  @override
+  State<DoubleTapLike> createState() => _DoubleTapLikeState();
+}
+
+class _DoubleTapLikeState extends State<DoubleTapLike>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+  Offset _at = Offset.zero;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onDoubleTap() {
+    if (!widget.isLiked) widget.onLike();
+    // Calm motion for people who turned animations off.
+    if (MediaQuery.of(context).disableAnimations) return;
+    _controller.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onDoubleTapDown: (details) => _at = details.localPosition,
+      onDoubleTap: _onDoubleTap,
+      child: Stack(
+        children: [
+          widget.child,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) {
+                    final t = _controller.value;
+                    if (t == 0 || t == 1) return const SizedBox.shrink();
+                    // Grows quickly, holds, then fades while drifting up.
+                    final scale = Curves.elasticOut.transform(
+                      (t * 2).clamp(0, 1),
+                    );
+                    final opacity = t < 0.6 ? 1.0 : (1 - (t - 0.6) / 0.4);
+                    return Stack(
+                      children: [
+                        Positioned(
+                          left: _at.dx - 36,
+                          top: _at.dy - 36 - 24 * t,
+                          child: Opacity(
+                            opacity: opacity.clamp(0.0, 1.0),
+                            child: Transform.scale(
+                              scale: scale,
+                              child: const Icon(
+                                Icons.favorite_rounded,
+                                size: 72,
+                                color: Color(0xFFE5484D),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

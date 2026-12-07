@@ -1,3 +1,4 @@
+import { parseVideoMessage } from "@/lib/chat-video";
 import type { Message } from "@/types";
 import { parseReplyMessage } from "@/lib/chat-interactions";
 import { isStickerMessage } from "@/lib/chat-emojis-stickers";
@@ -23,7 +24,9 @@ export function findMatchingMessageIds(messages: readonly Message[], query: stri
       if (m.isRecalled) return false;
       const written = parseReplyMessage(m.text).text || m.text || "";
       if (!written || isStickerMessage(written)) return false;
-      return normalizeForSearch(written).includes(q);
+      // A shared video is found by its title and the note, not by the "[video:id:…]" wrapper.
+      const video = parseVideoMessage(written);
+      return normalizeForSearch(video ? `${video.title} ${video.note}` : written).includes(q);
     })
     .map((m) => m.id);
 }

@@ -55,7 +55,7 @@ export function ImageViewerModal({
         <span className="text-sm font-medium bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-sm">
           {currentIndex + 1} / {images.length}
         </span>
-        <button
+        <button aria-label="Đóng (Esc)"
           onClick={onClose}
           className="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition backdrop-blur-sm"
           title="Đóng (Esc)"
@@ -77,14 +77,14 @@ export function ImageViewerModal({
       {/* Prev / Next buttons */}
       {images.length > 1 && (
         <>
-          <button
+          <button aria-label="Ảnh trước"
             onClick={handlePrev}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-black/70 text-white transition backdrop-blur-sm z-10"
             title="Ảnh trước"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <button
+          <button aria-label="Ảnh tiếp theo"
             onClick={handleNext}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-black/70 text-white transition backdrop-blur-sm z-10"
             title="Ảnh tiếp theo"

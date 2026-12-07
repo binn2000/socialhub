@@ -1,3 +1,4 @@
+import 'package:flutter_learning/data/chat_video.dart';
 import 'package:flutter_learning/data/chat_interactions.dart';
 import 'package:flutter_learning/data/chat_stickers.dart';
 import 'package:flutter_learning/models/message.dart';
@@ -27,5 +28,9 @@ bool messageMatches(ChatMessage message, String query) {
   if (q.isEmpty || message.isRecalled) return false;
   final written = parseChatMessageReply(message.text).cleanText;
   if (written.isEmpty || isStickerMessage(written)) return false;
-  return normalizeForSearch(written).contains(q);
+  // A shared video is found by its title and the note, not by the wrapper.
+  final video = parseVideoMessage(written);
+  return normalizeForSearch(
+    video == null ? written : '${video.title} ${video.note}',
+  ).contains(q);
 }

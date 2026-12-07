@@ -1,3 +1,4 @@
+import { parseVideoMessage } from "@/lib/chat-video";
 import { parseReplyMessage } from "@/lib/chat-interactions";
 
 export interface EmojiCategory {
@@ -201,5 +202,7 @@ export function formatMessagePreview(text?: string | null): string {
   const written = parseReplyMessage(text).text;
   if (!written && text !== written) return "Đã trả lời một tin nhắn";
   if (isStickerMessage(written)) return "[Nhãn dán]";
+  const video = parseVideoMessage(written);
+  if (video) return `🎬 ${video.title}`;
   return written;
 }

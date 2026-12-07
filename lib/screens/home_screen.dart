@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
 import 'package:flutter_learning/widgets/load_more_listener.dart';
 import 'package:flutter_learning/models/post.dart';
 import 'package:flutter_learning/models/post_interactions.dart';
@@ -647,9 +648,9 @@ class _HomeScreenState extends State<HomeScreen> {
       final tab = _serverTab!;
       final name = _feedFilter.apiFilter!;
       if (tab.ids == null && tab.loading) {
-        return const Padding(
-          padding: EdgeInsets.all(32),
-          child: Center(child: CircularProgressIndicator()),
+        return const SizedBox(
+          height: 420,
+          child: SkeletonList(count: 3, posts: true),
         );
       }
       if (tab.ids == null && tab.error != null) {
@@ -740,21 +741,31 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          // Text and picture each like on a double tap; they stay direct
+          // children of the card's Column (tests find the card from its text).
           if (post.content.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: Text(
-                post.content,
-                style: Theme.of(context).textTheme.bodyLarge,
+            DoubleTapLike(
+              isLiked: post.isLiked,
+              onLike: () => widget.onToggleLike(post.id),
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: Text(
+                  post.content,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ),
             ),
           ],
           if (post.hasMedia) ...[
             const SizedBox(height: AppSpacing.md),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: PostMedia(post: post),
+            DoubleTapLike(
+              isLiked: post.isLiked,
+              onLike: () => widget.onToggleLike(post.id),
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: PostMedia(post: post),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -848,7 +859,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: SizedBox(
-                      height: 98,
+                      // The name under each story grows with the system text
+                      // size; a fixed 98 cut it off at large sizes.
+                      height: 82 + MediaQuery.textScalerOf(context).scale(16),
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: _buildStoryItems(context),

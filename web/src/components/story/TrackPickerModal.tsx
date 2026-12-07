@@ -132,7 +132,7 @@ export function TrackPickerModal({
               Chọn nhạc cho tin
             </h3>
           </div>
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 text-appText-secondary hover:text-appText-primary dark:text-appText-dark-secondary dark:hover:text-appText-dark-primary rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition-colors"
           >

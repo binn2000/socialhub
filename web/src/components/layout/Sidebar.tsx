@@ -137,7 +137,7 @@ export function Sidebar() {
               >
                 <Settings size={18} />
               </NextLink>
-              <button
+              <button aria-label="Đăng xuất"
                 type="button"
                 onClick={() => setShowLogoutConfirm(true)}
                 title="Đăng xuất"

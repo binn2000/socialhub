@@ -12,6 +12,8 @@ import {
   Plus,
   AlertCircle,
   Clock,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -22,6 +24,7 @@ import {
 } from "@/lib/post-constants";
 import { clientFetch } from "@/lib/client-api";
 import { ApiRequestError } from "@/lib/errors";
+import { moveItem } from "@/lib/reorder";
 import type { Post, Privacy, Feeling } from "@/types";
 
 interface CreatePostCardProps {
@@ -84,6 +87,17 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
   const handleRemoveImage = (index: number) => {
     setImageFiles((prev) => prev.filter((_, i) => i !== index));
     setImagePreviews((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // Pictures are posted in this order (the first one is the cover), so it can be changed by dragging
+  // a picture onto another, or with the arrow buttons for people who cannot drag.
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
+
+  const handleMoveImage = (from: number, to: number) => {
+    if (from === to) return;
+    setImageFiles((prev) => moveItem(prev, from, to));
+    setImagePreviews((prev) => moveItem(prev, from, to));
   };
 
   const handlePickVideo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -256,7 +270,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
               <h2 className="text-base font-bold text-appText-primary dark:text-white">
                 Tạo bài viết
               </h2>
-              <button
+              <button aria-label="Đóng"
                 type="button"
                 onClick={resetForm}
                 className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary transition"
@@ -340,7 +354,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                           {FEELING_OPTIONS.find((f) => f.value === feeling)?.emoji}{" "}
                           {FEELING_OPTIONS.find((f) => f.value === feeling)?.label}
                         </span>
-                        <button
+                        <button aria-label="Đóng"
                           type="button"
                           onClick={() => setFeeling(null)}
                           className="hover:text-amber-900 p-0.5"
@@ -367,7 +381,10 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
               {imagePreviews.length > 0 && (
                 <div className="mb-4">
                   <div className="flex items-center justify-between text-xs text-appText-secondary mb-2">
-                    <span>Ảnh đã chọn ({imagePreviews.length}/10)</span>
+                    <span>
+                      Ảnh đã chọn ({imagePreviews.length}/10)
+                      {imagePreviews.length > 1 && " · kéo để đổi thứ tự"}
+                    </span>
                     {imagePreviews.length < 10 && (
                       <button
                         type="button"
@@ -383,8 +400,37 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     {imagePreviews.map((previewUrl, idx) => (
                       <div
-                        key={idx}
-                        className="relative aspect-square rounded-xl overflow-hidden border border-appBorder-light dark:border-appBorder-dark group"
+                        key={previewUrl}
+                        draggable={imagePreviews.length > 1}
+                        onDragStart={(e) => {
+                          setDragIndex(idx);
+                          e.dataTransfer.effectAllowed = "move";
+                          // Firefox only starts a drag when some data is set.
+                          e.dataTransfer.setData("text/plain", String(idx));
+                        }}
+                        onDragOver={(e) => {
+                          if (dragIndex === null) return;
+                          e.preventDefault();
+                          setDropIndex(idx);
+                        }}
+                        onDrop={(e) => {
+                          if (dragIndex === null) return;
+                          e.preventDefault();
+                          handleMoveImage(dragIndex, idx);
+                          setDragIndex(null);
+                          setDropIndex(null);
+                        }}
+                        onDragEnd={() => {
+                          setDragIndex(null);
+                          setDropIndex(null);
+                        }}
+                        className={`relative aspect-square rounded-xl overflow-hidden border group transition ${
+                          imagePreviews.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
+                        } ${dragIndex === idx ? "opacity-40" : ""} ${
+                          dropIndex === idx && dragIndex !== null && dragIndex !== idx
+                            ? "border-brand ring-2 ring-brand"
+                            : "border-appBorder-light dark:border-appBorder-dark"
+                        }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -392,7 +438,34 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                           alt=""
                           className="w-full h-full object-cover"
                         />
-                        <button
+                        {idx === 0 && imagePreviews.length > 1 && (
+                          <span className="absolute left-1.5 top-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold backdrop-blur-sm">
+                            Ảnh đầu
+                          </span>
+                        )}
+                        {imagePreviews.length > 1 && (
+                          <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveImage(idx, idx - 1)}
+                              aria-label={`Chuyển ảnh ${idx + 1} lên trước`}
+                              className="p-1 rounded-full bg-black/60 hover:bg-black/80 text-white disabled:opacity-30"
+                            >
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === imagePreviews.length - 1}
+                              onClick={() => handleMoveImage(idx, idx + 1)}
+                              aria-label={`Chuyển ảnh ${idx + 1} ra sau`}
+                              className="p-1 rounded-full bg-black/60 hover:bg-black/80 text-white disabled:opacity-30"
+                            >
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                        <button aria-label="Xóa ảnh"
                           type="button"
                           onClick={() => handleRemoveImage(idx)}
                           className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/60 hover:bg-black/80 text-white transition backdrop-blur-sm"
@@ -414,7 +487,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                     controls
                     className="max-h-full max-w-full object-contain"
                   />
-                  <button
+                  <button aria-label="Xóa video"
                     type="button"
                     onClick={handleRemoveVideo}
                     className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition backdrop-blur-sm z-10"
@@ -432,7 +505,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                 </span>
 
                 <div className="flex items-center gap-1 relative">
-                  <button
+                  <button aria-label="Thêm ảnh"
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
                     className="p-2 rounded-xl text-appText-secondary hover:text-emerald-600 hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
@@ -441,7 +514,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                     <ImageIcon className="w-5 h-5 text-emerald-500" />
                   </button>
 
-                  <button
+                  <button aria-label="Thêm video (tối đa 50MB)"
                     type="button"
                     onClick={() => videoInputRef.current?.click()}
                     className="p-2 rounded-xl text-appText-secondary hover:text-rose-600 hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
@@ -450,7 +523,7 @@ export function CreatePostCard({ onPostCreated }: CreatePostCardProps) {
                     <Video className="w-5 h-5 text-rose-500" />
                   </button>
 
-                  <button
+                  <button aria-label="Chọn cảm xúc"
                     type="button"
                     onClick={() => setShowFeelingsMenu(!showFeelingsMenu)}
                     className="p-2 rounded-xl text-appText-secondary hover:text-amber-600 hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"

@@ -29,6 +29,7 @@ import {
   AppWindow,
 } from "lucide-react";
 import { clientFetch } from "@/lib/client-api";
+import { buildVideoMessage } from "@/lib/chat-video";
 import { timeAgo } from "@/lib/time-ago";
 import {
   formatDuration,
@@ -421,7 +422,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                 <p className="text-xs font-bold truncate flex-1">{playing.title}</p>
                 <div className="flex items-center gap-1 shrink-0">
                   {hasPrev && (
-                    <button
+                    <button aria-label="Video trước"
                       type="button"
                       onClick={playPrev}
                       className="p-1 rounded hover:bg-white/10 text-white/80 hover:text-white"
@@ -431,7 +432,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     </button>
                   )}
                   {hasNext && (
-                    <button
+                    <button aria-label="Video tiếp theo"
                       type="button"
                       onClick={playNext}
                       className="p-1 rounded hover:bg-white/10 text-white/80 hover:text-white"
@@ -527,7 +528,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     onMouseDown={(e) => e.stopPropagation()}
                   >
                     {hasPrev && (
-                      <button
+                      <button aria-label="Video trước"
                         type="button"
                         onClick={playPrev}
                         className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-appText-secondary hover:text-appText-primary transition"
@@ -537,7 +538,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                       </button>
                     )}
                     {hasNext && (
-                      <button
+                      <button aria-label="Video tiếp theo"
                         type="button"
                         onClick={playNext}
                         className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-appText-secondary hover:text-appText-primary transition"
@@ -546,7 +547,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                         <SkipForward size={13} />
                       </button>
                     )}
-                    <button
+                    <button aria-label="Tách cửa sổ nổi luôn hiện trên cùng (xem khi qua tab trình duyệt khác)"
                       type="button"
                       onClick={() => void openExternalPip()}
                       className="p-1.5 rounded-lg hover:bg-brand/15 text-appText-secondary hover:text-brand transition"
@@ -554,7 +555,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     >
                       <AppWindow size={14} />
                     </button>
-                    <button
+                    <button aria-label="Phóng to rạp chiếu phim"
                       type="button"
                       onClick={() => setIsMiniPlayer(false)}
                       className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-appText-secondary hover:text-brand transition"
@@ -562,7 +563,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     >
                       <Maximize2 size={13} />
                     </button>
-                    <button
+                    <button aria-label="Đóng trình phát"
                       type="button"
                       onClick={closeVideo}
                       className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-appText-secondary hover:text-red-500 transition"
@@ -609,7 +610,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     <AppWindow size={13} />
                     <span>Tách cửa sổ</span>
                   </button>
-                  <button
+                  <button aria-label="Gửi cho bạn bè"
                     type="button"
                     onClick={() => setSharingVideo(playing)}
                     className="p-2 rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white transition shrink-0"
@@ -624,7 +625,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     <h2 className="text-base sm:text-lg font-bold text-appText-primary dark:text-appText-dark-primary line-clamp-2">
                       {playing.title}
                     </h2>
-                    <button
+                    <button aria-label="Đóng"
                       type="button"
                       onClick={closeVideo}
                       className="lg:hidden p-2 rounded-full bg-surface-muted dark:bg-surface-dark-muted text-appText-secondary hover:text-appText-primary shrink-0"
@@ -650,7 +651,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <button
+                      <button aria-label="Video trước"
                         type="button"
                         onClick={playPrev}
                         disabled={!hasPrev}
@@ -659,7 +660,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                       >
                         <SkipBack size={16} />
                       </button>
-                      <button
+                      <button aria-label="Video tiếp theo"
                         type="button"
                         onClick={playNext}
                         disabled={!hasNext}
@@ -716,7 +717,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                         <span className="hidden sm:inline">Cửa sổ nổi</span>
                       </button>
 
-                      <a
+                      <a aria-label="Mở trên YouTube"
                         href={youtubeWatchUrl(playing.id)}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -744,7 +745,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
                       {playlist.length}
                     </span>
                   </div>
-                  <button
+                  <button aria-label="Đóng trình phát"
                     type="button"
                     onClick={closeVideo}
                     className="hidden lg:inline-flex p-1.5 rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted text-appText-secondary hover:text-appText-primary transition"
@@ -869,11 +870,7 @@ function ShareVideoToChatModal({
     if (sendingId || sentIds.has(conv.id)) return;
     setSendingId(conv.id);
     setError(null);
-    const watchUrl = youtubeWatchUrl(video.id);
-    const customNote = note.trim();
-    const messageText = customNote
-      ? `${customNote}\n🎬 ${video.title} (${video.channelTitle})\n${watchUrl}`
-      : `🎬 ${video.title} (${video.channelTitle})\n${watchUrl}`;
+    const messageText = buildVideoMessage(video.id, video.title, note);
 
     try {
       await clientFetch(`conversations/${conv.id}/messages`, {
@@ -906,7 +903,7 @@ function ShareVideoToChatModal({
             <Send size={16} className="text-brand" />
             <span>Gửi video cho bạn bè</span>
           </h3>
-          <button
+          <button aria-label="Đóng"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted text-appText-secondary"

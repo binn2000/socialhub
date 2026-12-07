@@ -37,7 +37,7 @@ const config: Config = {
         },
         appText: {
           primary: "#1A1D1E",
-          secondary: "#6C7278",
+          secondary: "#5F666C",
           "dark-primary": "#F5F6F8",
           "dark-secondary": "#9EA3AE",
         },

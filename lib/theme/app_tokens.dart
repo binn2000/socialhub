@@ -43,7 +43,7 @@ class AppPalette {
     surfaceMuted: Color(0xFFF1F2F5),
     border: Color(0xFFE6E8EC),
     textPrimary: Color(0xFF14161B),
-    textSecondary: Color(0xFF6B7180),
+    textSecondary: Color(0xFF5F6575),
     like: Color(0xFFE5484D),
     success: Color(0xFF2F9E6E),
     danger: Color(0xFFE5484D),

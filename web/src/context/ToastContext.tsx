@@ -184,7 +184,7 @@ function ToastCard({
           </button>
         )}
 
-        <button
+        <button aria-label="Đóng"
           type="button"
           onClick={() => onDismiss(item.id)}
           className="p-1 rounded-full text-appText-secondary hover:text-appText-primary dark:hover:text-white hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"

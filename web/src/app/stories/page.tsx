@@ -528,7 +528,7 @@ function StoriesViewerContent() {
               {isOwner && (
                 <>
                   <div className="relative">
-                    <button
+                    <button aria-label="Đổi quyền riêng tư"
                       onClick={() => {
                         pauseTimer();
                         setShowPrivacyMenu((v) => !v);
@@ -564,7 +564,7 @@ function StoriesViewerContent() {
                     )}
                   </div>
 
-                  <button
+                  <button aria-label="Xóa tin"
                     onClick={handleDeleteStory}
                     title="Xóa tin"
                     className="p-2 text-white/80 hover:text-rose-400 rounded-full hover:bg-white/15 transition"
@@ -575,7 +575,7 @@ function StoriesViewerContent() {
               )}
 
               {/* Close Button */}
-              <button
+              <button aria-label="Đóng (Esc)"
                 onClick={() => router.push("/")}
                 title="Đóng (Esc)"
                 className="p-2 text-white/80 hover:text-white rounded-full hover:bg-white/15 transition"
@@ -613,7 +613,7 @@ function StoriesViewerContent() {
                 {currentStory.track.title} · {currentStory.track.artist}
               </span>
               {currentStory.track.appleMusicUrl && (
-                <a
+                <a aria-label="Mở trên Apple Music"
                   href={currentStory.track.appleMusicUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -754,7 +754,7 @@ function StoriesViewerContent() {
 
       {/* Floating navigation buttons on desktop outside of story frame */}
       {currentIndex > 0 && (
-        <button
+        <button aria-label="Tin trước (Phím mũi tên trái)"
           onClick={handlePrevStory}
           className="hidden md:flex absolute left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 items-center justify-center text-white transition active:scale-95"
           title="Tin trước (Phím mũi tên trái)"
@@ -764,7 +764,7 @@ function StoriesViewerContent() {
       )}
 
       {currentIndex < stories.length - 1 && (
-        <button
+        <button aria-label="Tin sau (Phím mũi tên phải)"
           onClick={handleNextStory}
           className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 items-center justify-center text-white transition active:scale-95"
           title="Tin sau (Phím mũi tên phải)"

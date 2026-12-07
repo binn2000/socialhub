@@ -163,7 +163,7 @@ export function SharedMediaDrawer({
           <h2 className="text-base font-bold text-appText-primary dark:text-white">
             Chi tiết hội thoại
           </h2>
-          <button
+          <button aria-label="Đóng"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted text-appText-secondary hover:text-appText-primary dark:hover:text-white transition cursor-pointer"
@@ -406,7 +406,7 @@ export function SharedMediaDrawer({
                           </p>
                         </div>
                       </div>
-                      <a
+                      <a aria-label="Tải xuống tệp"
                         href={attachment.url}
                         download
                         target="_blank"

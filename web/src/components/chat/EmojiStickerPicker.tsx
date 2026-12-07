@@ -261,7 +261,7 @@ export function EmojiStickerPicker({
           </button>
         </div>
 
-        <button
+        <button aria-label="Đóng"
           type="button"
           onClick={onClose}
           className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-white hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition cursor-pointer"
@@ -284,7 +284,7 @@ export function EmojiStickerPicker({
             {/* Draggable Category Selector Bar with Left/Right Arrows */}
             <div className="relative group/bar border-b border-appBorder-light dark:border-appBorder-dark bg-white dark:bg-surface-dark">
               {emojiRow.canScrollLeft && (
-                <button
+                <button aria-label="Cuộn sang trái"
                   type="button"
                   onClick={() => emojiRow.scrollByAmount(-130)}
                   className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white/95 dark:bg-surface-dark/95 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-secondary hover:text-appText-primary transition cursor-pointer"
@@ -325,7 +325,7 @@ export function EmojiStickerPicker({
               </div>
 
               {emojiRow.canScrollRight && (
-                <button
+                <button aria-label="Cuộn sang phải"
                   type="button"
                   onClick={() => emojiRow.scrollByAmount(130)}
                   className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white/95 dark:bg-surface-dark/95 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-secondary hover:text-appText-primary transition cursor-pointer"
@@ -373,7 +373,7 @@ export function EmojiStickerPicker({
             {/* Draggable Sticker Pack Selector Bar with Left/Right Arrows */}
             <div className="relative group/bar border-b border-appBorder-light dark:border-appBorder-dark bg-white dark:bg-surface-dark">
               {stickerRow.canScrollLeft && (
-                <button
+                <button aria-label="Cuộn sang trái"
                   type="button"
                   onClick={() => stickerRow.scrollByAmount(-130)}
                   className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white/95 dark:bg-surface-dark/95 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-secondary hover:text-appText-primary transition cursor-pointer"
@@ -414,7 +414,7 @@ export function EmojiStickerPicker({
               </div>
 
               {stickerRow.canScrollRight && (
-                <button
+                <button aria-label="Cuộn sang phải"
                   type="button"
                   onClick={() => stickerRow.scrollByAmount(130)}
                   className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white/95 dark:bg-surface-dark/95 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-secondary hover:text-appText-primary transition cursor-pointer"

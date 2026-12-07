@@ -16,7 +16,9 @@ ThemeData buildAppTheme(Brightness brightness) {
         dynamicSchemeVariant: DynamicSchemeVariant.neutral,
       ).copyWith(
         primary: p.brand,
-        onPrimary: Colors.white,
+        // White on the light dark-mode brand (#8590F2) is only 2.9:1; the near
+        // black background color gives 6.6:1.
+        onPrimary: isDark ? p.background : Colors.white,
         primaryContainer: p.brandSoft,
         onPrimaryContainer: p.brand,
         secondaryContainer: p.brandSoft,

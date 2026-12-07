@@ -370,7 +370,7 @@ export default function EditProfilePage() {
                 <span>{uploadingCover ? "Đang tải..." : "Đổi ảnh bìa"}</span>
               </button>
               {coverUrl && (
-                <button
+                <button aria-label="Gỡ ảnh bìa"
                   type="button"
                   disabled={uploadingCover}
                   onClick={() => {
@@ -405,7 +405,7 @@ export default function EditProfilePage() {
                     />
                   </div>
                   {/* Floating Camera Button on Avatar */}
-                  <button
+                  <button aria-label="Đổi ảnh đại diện"
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
@@ -670,7 +670,7 @@ export default function EditProfilePage() {
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-appBorder-light dark:border-appBorder-dark bg-white dark:bg-surface-dark-muted text-appText-primary dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition"
                 />
                 {birthday && (
-                  <button
+                  <button aria-label="Xóa ngày sinh"
                     type="button"
                     onClick={() => setBirthday("")}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary transition"

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
+import 'package:flutter_learning/widgets/empty_state.dart';
 import 'package:flutter_learning/models/friend_request.dart';
 import 'package:flutter_learning/models/user.dart';
 import 'package:flutter_learning/services/social_api.dart';
@@ -566,7 +568,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     final suggesting = _suggestsOnServer;
     final message = Center(
       child: _searching || (suggesting && _loadingSuggestions)
-          ? const CircularProgressIndicator()
+          ? const SizedBox(height: 360, child: SkeletonList())
           : suggesting && _suggestionsError != null
           ? Column(
               mainAxisSize: MainAxisSize.min,
@@ -581,11 +583,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 ),
               ],
             )
-          : Text(
-              suggesting
+          : EmptyState(
+              icon: suggesting
+                  ? Icons.group_add_outlined
+                  : Icons.person_search_rounded,
+              title: suggesting
                   ? 'Chưa có gợi ý nào'
                   : _searchError ?? 'Không tìm thấy người dùng',
-              style: TextStyle(color: colorScheme.onSurfaceVariant),
+              message: suggesting
+                  ? 'Hãy kéo xuống để làm mới, hoặc tìm bạn bằng tên.'
+                  : _searchError == null
+                  ? 'Thử tên hiển thị hoặc username khác.'
+                  : null,
             ),
     );
     // A list that fills the screen, so pulling down still reaches the

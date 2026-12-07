@@ -12,7 +12,7 @@ export default function CreatePostPage() {
     <div className="max-w-xl mx-auto pb-16">
       {/* Mobile Top Header */}
       <div className="flex items-center gap-3 mb-4">
-        <button
+        <button aria-label="Quay lại"
           onClick={() => router.back()}
           className="p-2 rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted text-appText-secondary hover:text-appText-primary transition"
           title="Quay lại"

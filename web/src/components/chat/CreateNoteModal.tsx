@@ -138,7 +138,7 @@ export function CreateNoteModal({
       <div className="bg-surface-light dark:bg-surface-dark w-full max-w-sm rounded-3xl shadow-2xl border border-appBorder-light dark:border-appBorder-dark overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-appBorder-light dark:border-appBorder-dark">
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 text-appText-secondary hover:text-appText-primary dark:text-appText-dark-secondary rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
           >
@@ -255,7 +255,7 @@ export function CreateNoteModal({
                 >
                   {isPlayingPreview ? <Pause size={14} /> : <Play size={14} />}
                 </button>
-                <button
+                <button aria-label="Gỡ bài hát"
                   type="button"
                   onClick={() => {
                     if (audioRef.current) audioRef.current.pause();

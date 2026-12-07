@@ -37,7 +37,11 @@ import { useAuth } from "@/context/AuthContext";
 import { useBadges } from "@/context/BadgeContext";
 import { useToast } from "@/context/ToastContext";
 import { ImageViewerModal } from "@/components/feed/ImageViewerModal";
-import { parseStickerMessage, StickerItem } from "@/lib/chat-emojis-stickers";
+import { parseStickerMessage, formatMessagePreview, StickerItem } from "@/lib/chat-emojis-stickers";
+import { parseVideoMessage } from "@/lib/chat-video";
+import { youtubeWatchUrl } from "@/lib/youtube";
+import { LinkifiedText } from "./LinkifiedText";
+import { VideoMessageCard } from "./VideoMessageCard";
 import {
   MESSAGE_REACTIONS,
   parseReplyMessage,
@@ -64,6 +68,7 @@ import {
   namePastedImage,
   revokePreviews,
 } from "@/lib/chat-files";
+import { MessagesSkeleton } from "@/components/ui/Skeleton";
 
 /** The extra things a messages answer carries (`meta`). */
 interface ChatMeta {
@@ -293,7 +298,7 @@ export function ChatPane({
       ? "[Nhãn dán 3D]"
       : msg.attachments && msg.attachments.length > 0
       ? `[${msg.attachments[0].type === "image" ? "Hình ảnh" : "Tệp tin"}] ${msg.text || ""}`
-      : msg.text || "Tin nhắn";
+      : formatMessagePreview(msg.text) || "Tin nhắn";
 
     setReplyingTo({
       id: msg.id,
@@ -304,7 +309,12 @@ export function ChatPane({
 
   const handleCopyMessage = useCallback((msg: Message) => {
     const parsed = parseReplyMessage(msg.text);
-    const textToCopy = parsed.text || msg.text || "";
+    const written = parsed.text || msg.text || "";
+    // A shared video is copied as its title and watch link, not as the "[video:…]" wrapper.
+    const video = parseVideoMessage(written);
+    const textToCopy = video
+      ? [`🎬 ${video.title}`, youtubeWatchUrl(video.id), video.note].filter(Boolean).join("\n")
+      : written;
     if (textToCopy) {
       navigator.clipboard.writeText(textToCopy);
       toast.success("Đã sao chép tin nhắn vào bộ nhớ tạm");
@@ -880,7 +890,7 @@ export function ChatPane({
       <div className="p-3.5 sm:px-6 bg-white dark:bg-surface-dark border-b border-appBorder-light dark:border-appBorder-dark flex items-center justify-between z-10 select-none">
         <div className="flex items-center gap-3 min-w-0">
           {onBack && (
-            <button
+            <button aria-label="Quay lại"
               onClick={onBack}
               className="p-1.5 -ml-1 text-appText-secondary hover:text-appText-primary dark:hover:text-white rounded-lg md:hidden"
             >
@@ -916,7 +926,7 @@ export function ChatPane({
 
         {/* Header Right Actions */}
         <div className="flex items-center gap-1">
-          <button
+          <button aria-label="Tìm kiếm nội dung tin nhắn"
             type="button"
             onClick={() => {
               setShowSearch(!showSearch);
@@ -931,7 +941,7 @@ export function ChatPane({
           >
             <Search className="w-4 h-4" />
           </button>
-          <button
+          <button aria-label="Thông tin hội thoại, chủ đề & tệp chia sẻ"
             type="button"
             onClick={() => setShowMediaDrawer(!showMediaDrawer)}
             className={`p-2 rounded-xl transition cursor-pointer ${
@@ -969,7 +979,7 @@ export function ChatPane({
                   ? `${currentMatchIndex + 1}/${matchingMessageIds.length}`
                   : "Không tìm thấy"}
               </span>
-              <button
+              <button aria-label="Tin nhắn trước"
                 type="button"
                 disabled={matchingMessageIds.length === 0}
                 onClick={handlePrevMatch}
@@ -978,7 +988,7 @@ export function ChatPane({
               >
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
-              <button
+              <button aria-label="Tin nhắn tiếp theo"
                 type="button"
                 disabled={matchingMessageIds.length === 0}
                 onClick={handleNextMatch}
@@ -990,7 +1000,7 @@ export function ChatPane({
             </div>
           )}
 
-          <button
+          <button aria-label="Đóng tìm kiếm"
             type="button"
             onClick={() => {
               setShowSearch(false);
@@ -1022,7 +1032,7 @@ export function ChatPane({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Bỏ ghim tin nhắn"
             type="button"
             onClick={() => handleTogglePin(pinnedMessage.id)}
             className="p-1 text-appText-secondary hover:text-amber-600 transition rounded-full cursor-pointer ml-2"
@@ -1039,10 +1049,7 @@ export function ChatPane({
         className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3"
       >
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center text-appText-secondary">
-            <div className="w-7 h-7 border-2 border-brand border-t-transparent rounded-full animate-spin mb-2" />
-            <span className="text-xs">Đang tải tin nhắn...</span>
-          </div>
+          <MessagesSkeleton />
         ) : visibleMessages.length === 0 ? (
           <div className="py-24 text-center text-appText-secondary">
             <UserAvatar
@@ -1067,6 +1074,7 @@ export function ChatPane({
             const myRx = msg.myReaction ?? undefined;
             const { reply: parsedReply, text: cleanText } = parseReplyMessage(msg.text);
             const sticker = parseStickerMessage(cleanText);
+            const video = parseVideoMessage(cleanText);
 
             if (isUnsent) {
               return (
@@ -1122,7 +1130,7 @@ export function ChatPane({
                       </button>
                     ))}
                     <div className="h-3.5 w-px bg-appBorder-light dark:bg-appBorder-dark mx-0.5" />
-                    <button
+                    <button aria-label="Trả lời"
                       type="button"
                       onClick={() => handleStartReply(msg)}
                       className="p-1 text-appText-secondary hover:text-brand transition rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted cursor-pointer"
@@ -1130,7 +1138,7 @@ export function ChatPane({
                     >
                       <Reply className="w-3.5 h-3.5" />
                     </button>
-                    <button
+                    <button aria-label="Tùy chọn khác"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1249,7 +1257,7 @@ export function ChatPane({
                     </button>
                   ))}
                   <div className="h-3.5 w-px bg-appBorder-light dark:bg-appBorder-dark mx-0.5" />
-                  <button
+                  <button aria-label="Trả lời"
                     type="button"
                     onClick={() => handleStartReply(msg)}
                     className="p-1 text-appText-secondary hover:text-brand transition rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted cursor-pointer"
@@ -1257,7 +1265,7 @@ export function ChatPane({
                   >
                     <Reply className="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Tùy chọn khác"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1357,11 +1365,22 @@ export function ChatPane({
                     </div>
                   )}
 
-                  {/* Message Text */}
-                  {cleanText && (
-                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
-                      {cleanText}
-                    </p>
+                  {/* Message Text (a shared YouTube video is a card, with the note below it) */}
+                  {video ? (
+                    <>
+                      <VideoMessageCard video={video} isMine={isMine} />
+                      {video.note && (
+                        <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+                          <LinkifiedText text={video.note} />
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    cleanText && (
+                      <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+                        <LinkifiedText text={cleanText} />
+                      </p>
+                    )
                   )}
 
                   {/* Reaction Badges */}
@@ -1435,7 +1454,7 @@ export function ChatPane({
               <span className="max-w-[120px] truncate text-appText-primary dark:text-appText-dark-primary">
                 {file.name}
               </span>
-              <button
+              <button aria-label="Xóa tệp đính kèm"
                 type="button"
                 onClick={() => handleRemoveFile(idx)}
                 className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-appText-secondary hover:text-red-500"
@@ -1472,7 +1491,7 @@ export function ChatPane({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Hủy trả lời"
             type="button"
             onClick={() => setReplyingTo(null)}
             className="p-1 rounded-full text-appText-secondary hover:text-appText-primary dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer"
@@ -1488,7 +1507,7 @@ export function ChatPane({
         onSubmit={handleSendMessage}
         className="p-3 sm:p-4 bg-white dark:bg-surface-dark border-t border-appBorder-light dark:border-appBorder-dark flex items-center gap-2"
       >
-        <button
+        <button aria-label="Đính kèm tệp / ảnh"
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className="p-2 rounded-xl text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
@@ -1497,7 +1516,7 @@ export function ChatPane({
           <Paperclip className="w-5 h-5" />
         </button>
 
-        <button
+        <button aria-label="Biểu tượng cảm xúc & Nhãn dán 3D"
           type="button"
           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
           className={`p-2 rounded-xl transition flex items-center justify-center ${

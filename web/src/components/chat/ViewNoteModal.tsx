@@ -187,7 +187,7 @@ export function ViewNoteModal({
           <span className="text-xs text-appText-secondary dark:text-appText-dark-secondary">
             {timeAgo(note.createdAt)}
           </span>
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 text-appText-secondary hover:text-appText-primary dark:text-appText-dark-secondary rounded-full hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
           >
@@ -280,7 +280,7 @@ export function ViewNoteModal({
                   {isPlayingPreview ? <Pause size={14} /> : <Play size={14} className="ml-0.5" />}
                 </button>
                 {note.track.appleMusicUrl && (
-                  <a
+                  <a aria-label="Mở trên Apple Music"
                     href={note.track.appleMusicUrl}
                     target="_blank"
                     rel="noopener noreferrer"

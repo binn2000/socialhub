@@ -87,7 +87,7 @@ export function ChangePrivacyModal({
           <h2 className="text-lg font-bold text-appText-primary dark:text-white">
             Ai có thể xem bài viết này?
           </h2>
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary transition"
           >

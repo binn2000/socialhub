@@ -1,6 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/linkified_text.dart';
+import 'package:flutter_learning/services/link_opener.dart';
+import 'package:flutter_learning/widgets/video_message_card.dart';
+import 'package:flutter_learning/screens/youtube_player_screen.dart'
+    show YoutubePlayerScreen;
+import 'package:flutter_learning/data/chat_video.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_learning/data/chat_interactions.dart';
 import 'package:flutter_learning/data/chat_stickers.dart';
@@ -415,13 +421,22 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  void _playSharedVideo(VideoMessage shared) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => YoutubePlayerScreen(video: shared.video),
+      ),
+    );
+  }
+
   void _startReply(ChatMessage message, String senderName) {
     final parsed = parseChatMessageReply(message.text);
     final isSticker = parseStickerMessage(parsed.cleanText) != null;
     final snippet = isSticker
         ? '[Nhãn dán 3D]'
         : (parsed.cleanText.isNotEmpty
-              ? parsed.cleanText
+              ? formatMessagePreview(parsed.cleanText)
               : (message.attachments.isNotEmpty
                     ? '[Tệp tin/Ảnh]'
                     : 'Tin nhắn'));
@@ -524,7 +539,20 @@ class _ChatScreenState extends State<ChatScreen> {
                     title: const Text('Sao chép văn bản'),
                     onTap: () {
                       Navigator.pop(sheetContext);
-                      Clipboard.setData(ClipboardData(text: cleanText));
+                      // A shared video is copied as its title and watch
+                      // link, not as the "[video:…]" wrapper.
+                      final video = parseVideoMessage(cleanText);
+                      Clipboard.setData(
+                        ClipboardData(
+                          text: video == null
+                              ? cleanText
+                              : [
+                                  '🎬 ${video.title}',
+                                  'https://www.youtube.com/watch?v=${video.id}',
+                                  if (video.note.isNotEmpty) video.note,
+                                ].join('\n'),
+                        ),
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Đã sao chép tin nhắn'),
@@ -970,6 +998,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                           ),
                           IconButton(
+                            tooltip: 'Kết quả trước',
                             icon: const Icon(
                               Icons.keyboard_arrow_up_rounded,
                               size: 20,
@@ -987,6 +1016,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   },
                           ),
                           IconButton(
+                            tooltip: 'Kết quả tiếp theo',
                             icon: const Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 20,
@@ -1003,6 +1033,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         ],
                         IconButton(
+                          tooltip: 'Đóng tìm kiếm',
                           icon: const Icon(Icons.close_rounded, size: 18),
                           onPressed: () {
                             setState(() {
@@ -1176,6 +1207,10 @@ class _ChatScreenState extends State<ChatScreen> {
                               final sticker = parsedSticker == null
                                   ? null
                                   : findStickerById(parsedSticker.id);
+
+                              final sharedVideo = parseVideoMessage(
+                                parsedReply.cleanText,
+                              );
 
                               final Widget messageBubble;
 
@@ -1518,9 +1553,36 @@ class _ChatScreenState extends State<ChatScreen> {
                                                 .isNotEmpty)
                                               const SizedBox(height: 6),
                                           ],
-                                          if (parsedReply.cleanText.isNotEmpty)
-                                            Text(
+                                          if (sharedVideo != null) ...[
+                                            VideoMessageCard(
+                                              video: sharedVideo,
+                                              isMine: isMine,
+                                              onTap: () =>
+                                                  _playSharedVideo(sharedVideo),
+                                            ),
+                                            if (sharedVideo.note.isNotEmpty)
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  top: 6,
+                                                ),
+                                                child: Text(
+                                                  sharedVideo.note,
+                                                  style: TextStyle(
+                                                    color: isMine
+                                                        ? colorScheme.onPrimary
+                                                        : colorScheme.onSurface,
+                                                  ),
+                                                ),
+                                              ),
+                                          ] else if (parsedReply
+                                              .cleanText
+                                              .isNotEmpty)
+                                            LinkifiedText(
                                               parsedReply.cleanText,
+                                              onOpenFailed: (url) => _copyLink(
+                                                url,
+                                                'Không mở được liên kết, đã sao chép',
+                                              ),
                                               style: TextStyle(
                                                 color: isMine
                                                     ? colorScheme.onPrimary
@@ -2397,12 +2459,19 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Future<void> _copyFileLink(ChatAttachment attachment) async {
-    await Clipboard.setData(ClipboardData(text: attachment.url));
+  /// Opens the file in the phone's browser; when nothing can open it the
+  /// link is copied instead.
+  Future<void> _openFile(ChatAttachment attachment) async {
+    if (await openExternalLink(attachment.url)) return;
+    await _copyLink(attachment.url, 'Không mở được tệp, đã sao chép liên kết');
+  }
+
+  Future<void> _copyLink(String url, String message) async {
+    await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Đã sao chép liên kết tệp')));
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _buildAttachments(List<ChatAttachment> attachments, bool isMine) {
@@ -2444,10 +2513,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     button: att.url.startsWith('http'),
                     label: 'Tệp ${att.name}, ${att.formattedSize}',
                     child: InkWell(
-                      // Opening a file needs a package the project does not
-                      // use yet, so tapping copies its link instead.
                       onTap: att.url.startsWith('http')
-                          ? () => _copyFileLink(att)
+                          ? () => _openFile(att)
                           : null,
                       borderRadius: BorderRadius.circular(8),
                       child: Container(

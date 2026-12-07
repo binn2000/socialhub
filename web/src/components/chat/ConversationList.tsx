@@ -9,6 +9,8 @@ import { clientFetch } from "@/lib/client-api";
 import { NewConversationModal } from "./NewConversationModal";
 import { NotesTray } from "./NotesTray";
 import type { Conversation } from "@/types";
+import { RowListSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface ConversationListProps {
   selectedId?: string | null;
@@ -75,7 +77,7 @@ export function ConversationList({
           Đoạn chat
         </h1>
 
-        <button
+        <button aria-label="Tin nhắn mới"
           type="button"
           onClick={() => setNewChatModalOpen(true)}
           className="p-2 rounded-xl bg-brand-soft dark:bg-brand/20 text-brand dark:text-brand-light hover:bg-brand/15 transition shadow-sm"
@@ -97,7 +99,7 @@ export function ConversationList({
             className="w-full pl-9 pr-8 py-2 rounded-xl border border-appBorder-light dark:border-appBorder-dark bg-surface-muted dark:bg-surface-dark-muted/80 text-appText-primary dark:text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition"
           />
           {searchQuery && (
-            <button
+            <button aria-label="Xóa tìm kiếm"
               onClick={() => {
                 setSearchQuery("");
                 loadConversations("");
@@ -123,20 +125,19 @@ export function ConversationList({
       {/* Conversation Items */}
       <div className="flex-1 overflow-y-auto divide-y divide-appBorder-light dark:divide-appBorder-dark/80 select-none">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-appText-secondary">
-            <div className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin mb-2" />
-            <span className="text-xs">Đang tải cuộc trò chuyện...</span>
-          </div>
+          <RowListSkeleton count={7} label="Đang tải cuộc trò chuyện" />
         ) : conversations.length === 0 ? (
-          <div className="py-20 text-center px-4 text-appText-secondary">
-            <MessageCircle className="w-10 h-10 mx-auto mb-2 opacity-50" />
-            <p className="text-sm font-semibold text-appText-primary dark:text-appText-dark-primary">
-              {searchQuery ? "Không tìm thấy kết quả" : "Chưa có đoạn chat nào"}
-            </p>
-            <p className="text-xs text-appText-secondary mt-0.5">
-              Bắt đầu trò chuyện với bạn bè ngay hôm nay!
-            </p>
-          </div>
+          <EmptyState
+            compact
+            icon={MessageCircle}
+            title={searchQuery ? "Không tìm thấy kết quả" : "Chưa có đoạn chat nào"}
+            message={
+              searchQuery
+                ? "Thử tên hoặc username khác."
+                : "Bắt đầu trò chuyện với bạn bè ngay hôm nay!"
+            }
+            action={searchQuery ? undefined : { label: "Tìm bạn bè", href: "/friends" }}
+          />
         ) : (
           conversations.map((conv) => {
             const isSelected = selectedId === conv.id;

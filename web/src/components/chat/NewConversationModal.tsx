@@ -99,7 +99,7 @@ export function NewConversationModal({
           <h2 className="text-base font-bold text-appText-primary dark:text-white">
             Tin nhắn mới
           </h2>
-          <button
+          <button aria-label="Đóng"
             onClick={onClose}
             className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary transition"
           >

@@ -246,7 +246,7 @@ function QuickReactionPickerContent({
               Chọn bất kỳ biểu tượng nào để thay thế nút gửi nhanh
             </p>
           </div>
-          <button
+          <button aria-label="Đóng"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-white hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition cursor-pointer"
@@ -267,7 +267,7 @@ function QuickReactionPickerContent({
               className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-muted dark:bg-surface-dark-muted border border-appBorder-light dark:border-appBorder-dark text-appText-primary dark:text-white placeholder-appText-secondary focus:outline-none focus:ring-1 focus:ring-brand"
             />
             {searchQuery && (
-              <button
+              <button aria-label="Xóa tìm kiếm"
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-appText-secondary hover:text-appText-primary p-0.5 cursor-pointer"
@@ -283,7 +283,7 @@ function QuickReactionPickerContent({
           <div className="relative group/bar border-b border-appBorder-light dark:border-appBorder-dark bg-white dark:bg-surface-dark">
             {/* Scroll Left Button */}
             {categoryRow.canScrollLeft && (
-              <button
+              <button aria-label="Trượt sang trái"
                 type="button"
                 onClick={() => categoryRow.scrollByAmount(-150)}
                 className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface-light/90 dark:bg-surface-dark/90 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-primary dark:text-white hover:scale-110 transition cursor-pointer"
@@ -295,7 +295,7 @@ function QuickReactionPickerContent({
 
             {/* Scroll Right Button */}
             {categoryRow.canScrollRight && (
-              <button
+              <button aria-label="Trượt sang phải"
                 type="button"
                 onClick={() => categoryRow.scrollByAmount(150)}
                 className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface-light/90 dark:bg-surface-dark/90 shadow-md border border-appBorder-light dark:border-appBorder-dark flex items-center justify-center text-appText-primary dark:text-white hover:scale-110 transition cursor-pointer"

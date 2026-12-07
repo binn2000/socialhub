@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/services/link_opener.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_learning/data/mock_data.dart';
@@ -952,6 +953,8 @@ Future<void> _signIn(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+final LinkLauncher _realLauncher = linkLauncher;
+
 void main() {
   group('sign in', () {
     testWidgets('without a saved session the sign-in form is shown', (
@@ -1147,6 +1150,8 @@ void main() {
 
       expect(find.text('1/2'), findsOneWidget);
       await tester.tap(find.byType(PageView).first);
+      // A single tap waits a moment to be sure it is not a double tap (like).
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
 
       expect(find.byTooltip('Đóng ảnh'), findsOneWidget);
@@ -1308,6 +1313,7 @@ void main() {
       expect(find.text('1:15'), findsOneWidget);
       await tester.ensureVisible(find.byIcon(Icons.play_arrow_rounded));
       await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
 
       // No video plugin runs in tests, so the player says it cannot play.
@@ -5204,17 +5210,49 @@ void main() {
       expect(find.byTooltip('Đóng ảnh'), findsNothing);
     });
 
-    testWidgets('tapping a file copies its link', (tester) async {
+    testWidgets('tapping a file opens it', (tester) async {
+      final opened = <Uri>[];
+      linkLauncher = (uri) async {
+        opened.add(uri);
+        return true;
+      };
+      addTearDown(() => linkLauncher = _realLauncher);
+      await openChatWithFiles(tester);
+
+      await tester.tap(find.text('hop-dong.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(opened.map((u) => '$u'), ['https://cdn.example/chat/b.pdf']);
+      expect(find.textContaining('đã sao chép'), findsNothing);
+    });
+
+    testWidgets('a file that cannot be opened has its link copied', (
+      tester,
+    ) async {
+      linkLauncher = (uri) async => false;
+      addTearDown(() => linkLauncher = _realLauncher);
       await openChatWithFiles(tester);
 
       await tester.tap(find.text('hop-dong.pdf'));
       await tester.pumpAndSettle();
 
       expect(_clipboard, 'https://cdn.example/chat/b.pdf');
-      expect(find.text('Đã sao chép liên kết tệp'), findsOneWidget);
+      expect(
+        find.text('Không mở được tệp, đã sao chép liên kết'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('the website in Giới thiệu copies its link', (tester) async {
+    testWidgets('the website in Giới thiệu opens, or is copied if it cannot', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      var canOpen = true;
+      linkLauncher = (uri) async {
+        opened.add(uri);
+        return canOpen;
+      };
+      addTearDown(() => linkLauncher = _realLauncher);
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -5230,7 +5268,12 @@ void main() {
 
       await tester.tap(find.text('https://example.com/me'));
       await tester.pumpAndSettle();
+      expect(opened.map((u) => '$u'), ['https://example.com/me']);
+      expect(find.text('Đã sao chép liên kết'), findsNothing);
 
+      canOpen = false;
+      await tester.tap(find.text('https://example.com/me'));
+      await tester.pumpAndSettle();
       expect(_clipboard, 'https://example.com/me');
       expect(find.text('Đã sao chép liên kết'), findsOneWidget);
     });

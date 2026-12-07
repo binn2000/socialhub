@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_learning/data/chat_stickers.dart';
 import 'package:flutter_learning/data/quick_reactions.dart';
@@ -33,8 +34,10 @@ import 'package:flutter_learning/screens/saved_posts_screen.dart';
 import 'package:flutter_learning/screens/story_viewer_screen.dart';
 import 'package:flutter_learning/screens/story_creator_screen.dart';
 import 'package:flutter_learning/screens/user_profile_screen.dart';
+import 'package:flutter_learning/models/youtube_video.dart';
 import 'package:flutter_learning/screens/youtube_player_screen.dart'
     show YoutubeMiniPlayerOverlay;
+import 'package:flutter_learning/widgets/video_share_picker.dart';
 import 'package:flutter_learning/services/video_compressor.dart';
 import 'package:flutter_learning/services/audio_preview.dart';
 import 'package:flutter_learning/services/http_social_api.dart';
@@ -319,6 +322,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.api.isRemote) VideoShare.handler = _shareVideoToChat;
     final seed = widget.api.seed;
     if (seed != null) {
       _apply(seed);
@@ -406,6 +410,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    if (VideoShare.handler == _shareVideoToChat) VideoShare.handler = null;
     for (final subscription in _pushSubscriptions) {
       subscription.cancel();
     }
@@ -639,6 +644,17 @@ class _MainScreenState extends State<MainScreen> {
           audio: widget.audio,
         ),
       ),
+    );
+  }
+
+  /// "Gửi cho bạn bè" on a YouTube video: pick conversations and send the
+  /// video as a card.
+  void _shareVideoToChat(BuildContext context, YoutubeVideo video) {
+    showVideoSharePicker(
+      context,
+      video: video,
+      conversations: _conversations,
+      onSend: _handleSendMessage,
     );
   }
 
@@ -2418,31 +2434,35 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading || _loadError != null) {
+      if (_loadError == null) {
+        // The shape of the feed, so the app does not open on an empty page.
+        return const Scaffold(
+          body: SafeArea(child: SkeletonList(count: 3, posts: true)),
+        );
+      }
       return Scaffold(
         body: Center(
-          child: _loadError == null
-              ? const CircularProgressIndicator()
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(_loadError!),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () {
-                        setState(() {
-                          _loading = true;
-                          _loadError = null;
-                        });
-                        _load();
-                      },
-                      child: const Text('Thử lại'),
-                    ),
-                    TextButton(
-                      onPressed: widget.onLogout,
-                      child: const Text('Đăng xuất'),
-                    ),
-                  ],
-                ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_loadError!),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () {
+                  setState(() {
+                    _loading = true;
+                    _loadError = null;
+                  });
+                  _load();
+                },
+                child: const Text('Thử lại'),
+              ),
+              TextButton(
+                onPressed: widget.onLogout,
+                child: const Text('Đăng xuất'),
+              ),
+            ],
+          ),
         ),
       );
     }

@@ -719,6 +719,9 @@ export function ProfileView({ userId }: ProfileViewProps) {
                     <button
                       type="button"
                       onClick={() => setMenuOpen(!menuOpen)}
+                      aria-label="Thêm tùy chọn"
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
                       className="p-2 rounded-xl border border-appBorder-light dark:border-appBorder-dark text-appText-secondary dark:text-appText-dark-secondary hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition active:scale-95"
                     >
                       <MoreHorizontal className="w-5 h-5" />

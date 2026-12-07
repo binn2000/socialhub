@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter_learning/utils/reorder.dart';
 import 'package:flutter_learning/models/user.dart';
 import 'package:flutter_learning/widgets/mock_image.dart';
 import 'package:flutter_learning/theme/app_tokens.dart';
@@ -241,6 +243,17 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     });
   }
 
+  /// Posted in this order; the first picture is the cover.
+  void _movePhoto(int from, int to) {
+    setState(() {
+      final moved = moveItem(_photoPaths, from, to);
+      _photoPaths
+        ..clear()
+        ..addAll(moved);
+      _photoPath = _photoPaths.first;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -342,36 +355,44 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             color: Theme.of(context).cardColor,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.public_rounded, size: 14),
-                              const SizedBox(width: 4),
-                              DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  value: _selectedPrivacy,
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: 'Công khai',
-                                      child: Text('Công khai'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'Bạn bè',
-                                      child: Text('Bạn bè'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'Chỉ mình tôi',
-                                      child: Text('Chỉ mình tôi'),
-                                    ),
-                                  ],
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() => _selectedPrivacy = value);
-                                    }
-                                  },
+                          // Shrinks a little instead of overflowing when the
+                          // system text size is large.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.public_rounded, size: 14),
+                                const SizedBox(width: 4),
+                                DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: _selectedPrivacy,
+                                    items: const [
+                                      DropdownMenuItem(
+                                        value: 'Công khai',
+                                        child: Text('Công khai'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'Bạn bè',
+                                        child: Text('Bạn bè'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'Chỉ mình tôi',
+                                        child: Text('Chỉ mình tôi'),
+                                      ),
+                                    ],
+                                    onChanged: (value) {
+                                      if (value != null) {
+                                        setState(
+                                          () => _selectedPrivacy = value,
+                                        );
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -393,48 +414,64 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: AppDecorations.card(context),
-                child: Row(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 4,
                   children: [
-                    Icon(
-                      Icons.image_outlined,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _photoPaths.length > 1
-                          ? 'Đã chọn ${_photoPaths.length} ảnh'
-                          : 'Thêm ảnh',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const Spacer(),
-                    if (widget.onPickPhoto != null) ...[
-                      if (_photoPath != null || _photoPaths.isNotEmpty) ...[
-                        TextButton(
-                          onPressed: () => setState(() {
-                            _photoPath = null;
-                            _photoPaths.clear();
-                          }),
-                          child: const Text('Xóa ảnh'),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.image_outlined,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                        TextButton(
-                          onPressed: _pickPhoto,
-                          child: Text(
-                            _photoPaths.length > 1 ? '+ Thêm ảnh' : 'Đổi ảnh',
-                          ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _photoPaths.length > 1
+                              ? 'Đã chọn ${_photoPaths.length} ảnh'
+                              : 'Thêm ảnh',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
-                      if (_photoPath == null && _photoPaths.isEmpty)
-                        TextButton(
-                          onPressed: _pickPhoto,
-                          child: const Text('Chọn ảnh'),
-                        ),
-                    ] else
-                      TextButton(
-                        onPressed: _openMockImagePicker,
-                        child: Text(
-                          _selectedImage == null ? 'Chọn ảnh mock' : 'Đổi ảnh',
-                        ),
-                      ),
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (widget.onPickPhoto != null) ...[
+                          if (_photoPath != null || _photoPaths.isNotEmpty) ...[
+                            TextButton(
+                              onPressed: () => setState(() {
+                                _photoPath = null;
+                                _photoPaths.clear();
+                              }),
+                              child: const Text('Xóa ảnh'),
+                            ),
+                            TextButton(
+                              onPressed: _pickPhoto,
+                              child: Text(
+                                _photoPaths.length > 1
+                                    ? '+ Thêm ảnh'
+                                    : 'Đổi ảnh',
+                              ),
+                            ),
+                          ],
+                          if (_photoPath == null && _photoPaths.isEmpty)
+                            TextButton(
+                              onPressed: _pickPhoto,
+                              child: const Text('Chọn ảnh'),
+                            ),
+                        ] else
+                          TextButton(
+                            onPressed: _openMockImagePicker,
+                            child: Text(
+                              _selectedImage == null
+                                  ? 'Chọn ảnh mock'
+                                  : 'Đổi ảnh',
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -497,52 +534,106 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               ],
               if (_photoPaths.length > 1) ...[
                 const SizedBox(height: 12),
+                Text(
+                  'Giữ và kéo một ảnh để đổi thứ tự (ảnh đầu tiên là ảnh bìa)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 SizedBox(
                   height: 120,
-                  child: ListView.separated(
+                  child: ReorderableListView.builder(
                     scrollDirection: Axis.horizontal,
+                    // The whole tile starts a drag after a long press, so a
+                    // plain swipe still scrolls the row.
+                    buildDefaultDragHandles: false,
                     itemCount: _photoPaths.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    onReorderItem: _movePhoto,
                     itemBuilder: (context, idx) {
                       final path = _photoPaths[idx];
-                      return Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.file(
-                              File(path),
-                              width: 120,
-                              height: 120,
-                              fit: BoxFit.cover,
+                      return ReorderableDelayedDragStartListener(
+                        key: ValueKey(path),
+                        index: idx,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Semantics(
+                            label: 'Ảnh ${idx + 1} trên ${_photoPaths.length}',
+                            customSemanticsActions: {
+                              if (idx > 0)
+                                const CustomSemanticsAction(
+                                  label: 'Chuyển ra trước',
+                                ): () =>
+                                    _movePhoto(idx, idx - 1),
+                              if (idx < _photoPaths.length - 1)
+                                const CustomSemanticsAction(
+                                  label: 'Chuyển ra sau',
+                                ): () =>
+                                    _movePhoto(idx, idx + 1),
+                            },
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.file(
+                                    File(path),
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                if (idx == 0)
+                                  Positioned(
+                                    left: 6,
+                                    top: 6,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black54,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Text(
+                                        'Ảnh đầu',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: InkWell(
+                                    onTap: () => setState(() {
+                                      _photoPaths.removeAt(idx);
+                                      _photoPath = _photoPaths.isNotEmpty
+                                          ? _photoPaths.first
+                                          : null;
+                                    }),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.black54,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close_rounded,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          Positioned(
-                            top: 4,
-                            right: 4,
-                            child: InkWell(
-                              onTap: () => setState(() {
-                                _photoPaths.removeAt(idx);
-                                if (_photoPath == path) {
-                                  _photoPath = _photoPaths.isNotEmpty
-                                      ? _photoPaths.first
-                                      : null;
-                                }
-                              }),
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: Colors.black54,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.close_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       );
                     },
                   ),
@@ -568,27 +659,32 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    DropdownButton<String>(
-                      value: _selectedFeeling,
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'Cảm thấy vui',
-                          child: Text('Cảm thấy vui'),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: DropdownButton<String>(
+                          value: _selectedFeeling,
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'Cảm thấy vui',
+                              child: Text('Cảm thấy vui'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Hứng thú',
+                              child: Text('Hứng thú'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Hạnh phúc',
+                              child: Text('Hạnh phúc'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _selectedFeeling = value);
+                            }
+                          },
                         ),
-                        DropdownMenuItem(
-                          value: 'Hứng thú',
-                          child: Text('Hứng thú'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'Hạnh phúc',
-                          child: Text('Hạnh phúc'),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedFeeling = value);
-                        }
-                      },
+                      ),
                     ),
                   ],
                 ),

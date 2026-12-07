@@ -23,6 +23,8 @@ import { timeAgo } from "@/lib/time-ago";
 import { clientFetch } from "@/lib/client-api";
 import { ApiRequestError } from "@/lib/errors";
 import type { UserListItem, FriendRequest, CursorMeta } from "@/types";
+import { RowListSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type FriendsCategory = "all" | "connected" | "suggestions";
 
@@ -274,7 +276,7 @@ export default function FriendsPage() {
             className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-appBorder-light dark:border-appBorder-dark bg-white dark:bg-surface-dark text-appText-primary dark:text-white text-sm outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition"
           />
           {searchQuery && (
-            <button
+            <button aria-label="Xóa tìm kiếm"
               onClick={() => setSearchQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary"
             >
@@ -328,17 +330,14 @@ export default function FriendsPage() {
           </h2>
 
           {searchLoading && searchResults.length === 0 ? (
-            <div className="py-16 flex flex-col items-center justify-center text-appText-secondary">
-              <div className="w-7 h-7 border-2 border-brand border-t-transparent rounded-full animate-spin mb-2" />
-              <span className="text-xs">Đang tìm kiếm...</span>
-            </div>
+            <RowListSkeleton count={5} label="Đang tìm kiếm" />
           ) : searchResults.length === 0 ? (
-            <div className="py-12 text-center text-appText-secondary">
-              <Inbox className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <p className="text-sm font-semibold text-appText-primary dark:text-appText-dark-primary">
-                Không tìm thấy người dùng nào phù hợp
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={Inbox}
+              title="Không tìm thấy người dùng nào phù hợp"
+              message="Thử tên hiển thị hoặc username khác."
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {searchResults.map((user) => {
@@ -613,7 +612,7 @@ export default function FriendsPage() {
                             <MessageCircle className="w-4 h-4" />
                           </Link>
 
-                          <button
+                          <button aria-label="Hủy kết bạn"
                             type="button"
                             onClick={() => setUnfriendTarget(friend)}
                             className="p-2 rounded-lg text-appText-secondary hover:text-red-600 hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition cursor-pointer"

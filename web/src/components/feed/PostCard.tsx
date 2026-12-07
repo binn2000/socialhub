@@ -32,6 +32,7 @@ import { PostImageGrid } from "./PostImageGrid";
 import { CommentsModal } from "./CommentsModal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { Post, Privacy } from "@/types";
+import { DoubleClickLike } from "./DoubleClickLike";
 
 interface PostCardProps {
   post: Post;
@@ -239,6 +240,23 @@ export function PostCard({
     : post.imageUrl
     ? [post.imageUrl]
     : [];
+
+  // A single click on a picture opens the viewer after a moment, so a double click (like) can cancel it.
+  const imageClickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const cancelPendingImageOpen = () => {
+    if (imageClickTimerRef.current) {
+      clearTimeout(imageClickTimerRef.current);
+      imageClickTimerRef.current = null;
+    }
+  };
+  const openImageViewerSoon = (index: number) => {
+    cancelPendingImageOpen();
+    imageClickTimerRef.current = setTimeout(() => {
+      imageClickTimerRef.current = null;
+      openImageViewer(index);
+    }, 250);
+  };
+  React.useEffect(() => cancelPendingImageOpen, []);
 
   const handleToggleLike = async () => {
     // The press that opened the reactions bar must not also like the post.
@@ -448,7 +466,7 @@ export function PostCard({
 
           {/* More menu dropdown */}
           <div className="relative">
-            <button
+            <button aria-label="Tùy chọn bài viết"
               onClick={() => setMenuOpen(!menuOpen)}
               className="p-1.5 rounded-lg text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary hover:bg-surface-muted dark:hover:bg-surface-dark-muted transition"
               title="Tùy chọn bài viết"
@@ -536,7 +554,7 @@ export function PostCard({
 
         {/* Post Text Content */}
         {post.content && (
-          <div className="px-4 sm:px-5 pb-3">
+          <DoubleClickLike className="px-4 sm:px-5 pb-3" isLiked={isLiked} onLike={() => void handleToggleLike()}>
             <p className="text-sm sm:text-base text-appText-primary dark:text-appText-dark-primary whitespace-pre-wrap break-words leading-relaxed">
               {displayedContent}
             </p>
@@ -548,16 +566,21 @@ export function PostCard({
                 {isExpanded ? "Thu gọn" : "Xem thêm"}
               </button>
             )}
-          </div>
+          </DoubleClickLike>
         )}
 
         {/* Media: Multi-Image Display */}
         {images.length > 0 && (
-          <div className="relative mt-2 bg-surface-muted dark:bg-appBg-dark">
+          <DoubleClickLike
+            className="mt-2 bg-surface-muted dark:bg-appBg-dark"
+            isLiked={isLiked}
+            onLike={() => void handleToggleLike()}
+            onDouble={cancelPendingImageOpen}
+          >
             {images.length === 1 && (
               <button
                 type="button"
-                onClick={() => openImageViewer(0)}
+                onClick={() => openImageViewerSoon(0)}
                 className="w-full flex justify-center cursor-pointer"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -570,9 +593,9 @@ export function PostCard({
             )}
 
             {images.length >= 2 && (
-              <PostImageGrid images={images} onOpen={openImageViewer} />
+              <PostImageGrid images={images} onOpen={openImageViewerSoon} />
             )}
-          </div>
+          </DoubleClickLike>
         )}
 
         {/* Media: Video Display */}
@@ -748,6 +771,8 @@ export function PostCard({
                 : "text-appText-secondary hover:text-appText-primary dark:hover:text-appText-dark-primary hover:bg-surface-muted dark:hover:bg-surface-dark-muted/60"
             }`}
             title={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+            aria-label={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+            aria-pressed={isSaved}
           >
             <Bookmark className={`w-4 h-4 ${isSaved ? "fill-brand" : ""}`} />
           </button>

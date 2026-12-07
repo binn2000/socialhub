@@ -6,6 +6,7 @@ import { Bookmark, Sparkles, Loader2, AlertCircle, Compass } from "lucide-react"
 import { PostCard } from "@/components/feed/PostCard";
 import { clientFetch } from "@/lib/client-api";
 import type { Post, CursorMeta } from "@/types";
+import { PostListSkeleton } from "@/components/ui/Skeleton";
 
 export default function SavedPostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -87,10 +88,7 @@ export default function SavedPostsPage() {
 
       {/* Loading state */}
       {loading ? (
-        <div className="py-20 flex flex-col items-center justify-center">
-          <Loader2 className="w-8 h-8 text-brand animate-spin mb-3" />
-          <p className="text-xs text-appText-secondary">Đang tải bài viết đã lưu...</p>
-        </div>
+        <PostListSkeleton count={2} label="Đang tải bài viết đã lưu" />
       ) : posts.length === 0 ? (
         /* Empty state */
         <div className="py-16 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-appBorder-light dark:border-appBorder-dark p-8 shadow-sm">

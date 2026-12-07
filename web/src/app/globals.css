@@ -28,7 +28,9 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -62,4 +64,25 @@ body {
 
 .dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(158, 163, 174, 0.45);
+}
+
+/* --- Accessibility --------------------------------------------------------- */
+
+/* #3D4DD8 text on the dark surfaces is only 2.5:1; the lighter brand tone gives 6:1.
+   :where() keeps this at the weight of a plain utility, so hover:text-white and
+   friends still win. */
+.dark :where(.text-brand) {
+  color: #8c97f5;
+}
+.dark :where(.hover\:text-brand:hover) {
+  color: #8c97f5;
+}
+
+/* Keyboard users see where they are (inputs draw their own ring with focus:ring). */
+:where(a, button, [role="button"], [role="tab"], [role="menuitem"], summary):focus-visible {
+  outline: 2px solid #3d4dd8;
+  outline-offset: 2px;
+}
+.dark :where(a, button, [role="button"], [role="tab"], [role="menuitem"], summary):focus-visible {
+  outline-color: #8c97f5;
 }

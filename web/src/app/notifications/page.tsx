@@ -18,6 +18,8 @@ import { useBadges } from "@/context/BadgeContext";
 import { useToast } from "@/context/ToastContext";
 import { ApiRequestError } from "@/lib/errors";
 import type { Notification, CursorMeta } from "@/types";
+import { RowListSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type NotificationCategory = "all" | "interactions" | "friends";
 
@@ -179,10 +181,7 @@ export default function NotificationsPage() {
       {/* Notifications List */}
       <div className="bg-white dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-appText-secondary">
-            <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mb-3" />
-            <span className="text-sm font-medium">Đang tải thông báo...</span>
-          </div>
+          <RowListSkeleton count={6} label="Đang tải thông báo" />
         ) : error ? (
           <div className="py-16 text-center px-4">
             <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2 opacity-80" />
@@ -197,15 +196,12 @@ export default function NotificationsPage() {
             </button>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="py-20 text-center px-4">
-            <Inbox className="w-12 h-12 text-appText-secondary/60 dark:text-appText-dark-secondary/50 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-appText-primary dark:text-appText-dark-primary">
-              Chưa có thông báo nào
-            </h3>
-            <p className="text-xs text-appText-secondary dark:text-appText-dark-secondary mt-1 max-w-sm mx-auto">
-              Khi ai đó thích, bình luận, kết bạn hoặc theo dõi bạn, thông báo sẽ xuất hiện tại đây.
-            </p>
-          </div>
+          <EmptyState
+            icon={Inbox}
+            title="Chưa có thông báo nào"
+            message="Khi ai đó thích, bình luận, kết bạn hoặc theo dõi bạn, thông báo sẽ xuất hiện tại đây."
+            action={{ label: "Khám phá bài viết", href: "/explore" }}
+          />
         ) : (
           <div className="divide-y divide-appBorder-light dark:divide-appBorder-dark/80">
             {notifications.map((n) => {

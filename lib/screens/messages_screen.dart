@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
+import 'package:flutter_learning/widgets/empty_state.dart';
 import 'package:flutter_learning/data/chat_stickers.dart';
 import 'package:flutter_learning/models/message.dart';
 import 'package:flutter_learning/models/music_track.dart';
@@ -323,10 +325,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
           child: filtered.isEmpty
               ? Center(
                   child: _searching
-                      ? const CircularProgressIndicator()
-                      : Text(
-                          _searchError ?? 'Không tìm thấy cuộc trò chuyện',
-                          style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      ? const SizedBox(height: 360, child: SkeletonList())
+                      : EmptyState(
+                          icon: Icons.chat_bubble_outline_rounded,
+                          title:
+                              _searchError ?? 'Không tìm thấy cuộc trò chuyện',
+                          message: _searchError == null
+                              ? 'Thử tên người nhận khác, hoặc bắt đầu một cuộc trò chuyện mới.'
+                              : null,
                         ),
                 )
               : ListView.separated(

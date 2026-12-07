@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/widgets/skeleton.dart';
 import 'package:flutter_learning/models/post.dart';
 import 'package:flutter_learning/models/user.dart';
 import 'package:flutter_learning/services/social_api.dart';
@@ -67,7 +68,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     if (posts == null) {
       body = Center(
         child: _error == null
-            ? const CircularProgressIndicator()
+            ? const SkeletonList(count: 3, posts: true)
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

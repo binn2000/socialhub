@@ -23,6 +23,7 @@ import { RightSidebar } from "@/components/layout/RightSidebar";
 import { YoutubeVideos } from "@/components/explore/YoutubeVideos";
 import { clientFetch } from "@/lib/client-api";
 import type { Post, CursorMeta, UserListItem } from "@/types";
+import { PostListSkeleton, RowListSkeleton } from "@/components/ui/Skeleton";
 
 type ExploreFilter = "for_you" | "trending" | "short_video";
 type SearchTab = "posts" | "users";
@@ -231,7 +232,7 @@ function ExploreContent() {
           className="w-full pl-11 pr-10 py-3 rounded-2xl bg-surface-light dark:bg-surface-dark border border-appBorder-light dark:border-appBorder-dark focus:border-brand focus:ring-2 focus:ring-brand/20 text-sm text-appText-primary dark:text-appText-dark-primary placeholder-appText-secondary outline-none transition shadow-sm"
         />
         {query && (
-          <button
+          <button aria-label="Xóa tìm kiếm"
             onClick={handleClearSearch}
             className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-appText-secondary hover:text-appText-primary rounded-full transition"
             title="Xóa tìm kiếm"
@@ -300,10 +301,7 @@ function ExploreContent() {
       {isSearching && activeTab === "users" && (
         <div>
           {loadingUsers ? (
-            <div className="py-16 flex flex-col items-center justify-center">
-              <Loader2 className="w-8 h-8 text-brand animate-spin mb-3" />
-              <p className="text-xs text-appText-secondary">Đang tìm kiếm người dùng...</p>
-            </div>
+            <RowListSkeleton count={4} label="Đang tìm kiếm người dùng" />
           ) : users.length === 0 ? (
             <div className="py-16 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-appBorder-light dark:border-appBorder-dark p-8">
               <Users size={40} className="mx-auto mb-3 text-appText-secondary opacity-40" />
@@ -358,10 +356,7 @@ function ExploreContent() {
       {activeTab === "posts" && (
         <div>
           {loadingPosts ? (
-            <div className="py-16 flex flex-col items-center justify-center">
-              <Loader2 className="w-8 h-8 text-brand animate-spin mb-3" />
-              <p className="text-xs text-appText-secondary">Đang tải bài viết...</p>
-            </div>
+            <PostListSkeleton count={3} label="Đang tải bài viết" />
           ) : posts.length === 0 ? (
             <div className="py-16 text-center bg-surface-light dark:bg-surface-dark rounded-2xl border border-appBorder-light dark:border-appBorder-dark p-8">
               <Sparkles size={40} className="mx-auto mb-3 text-appText-secondary opacity-40" />

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_learning/services/link_opener.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_learning/models/post.dart';
 import 'package:flutter_learning/models/user.dart';
@@ -118,6 +119,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _friendList = null;
       _photosCursor = _friendsCursor = null;
     }
+  }
+
+  /// Opens the website; when nothing can open it the link is copied.
+  Future<void> _openWebsite(String link) async {
+    if (await openExternalLink(link)) return;
+    await _copyLink(link);
   }
 
   Future<void> _copyLink(String link) async {
@@ -714,10 +721,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           icon: icon,
                           label: label,
                           value: value,
-                          // Opening a link needs a package the project does
-                          // not use yet, so tapping copies it.
                           onTap: label == 'Website'
-                              ? () => _copyLink(value)
+                              ? () => _openWebsite(value)
                               : null,
                         ),
                     _AboutRow(
